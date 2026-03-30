@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Premium Fashion Shop</title>
+
+<style>
+body {font-family: Arial; margin:0; background:#f5f5f5;}
+header {background:linear-gradient(45deg,#000,#444); color:#fff; padding:20px; text-align:center;}
+nav {background:#111; padding:10px; text-align:center;}
+nav a {color:white; margin:10px; text-decoration:none; font-weight:bold;}
+nav a:hover {color:gold;}
+
+.container {padding:20px;}
+
+.search {text-align:center; margin-bottom:20px;}
+.search input {padding:10px; width:60%; border-radius:5px; border:1px solid #ccc;}
+
+.categories {text-align:center; margin-bottom:20px;}
+.categories button {margin:5px; padding:10px;}
+
+.products {display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:20px;}
+.product {background:white; padding:15px; border-radius:10px; text-align:center; box-shadow:0 4px 10px rgba(0,0,0,0.2); transition:0.3s; position:relative;}
+.product:hover {transform:scale(1.05);} 
+.product img {width:100%; height:180px; object-fit:cover; border-radius:10px;}
+
+.wishlist {position:absolute; top:10px; right:10px; cursor:pointer;}
+
+button {padding:10px; background:black; color:white; border:none; border-radius:5px; cursor:pointer;}
+button:hover {background:gold; color:black;}
+
+#cart, #receipt {background:white; padding:20px; margin:20px; border-radius:10px;}
+
+footer {background:#111; color:white; text-align:center; padding:15px;}
+
+@media(max-width:600px){.search input{width:90%;}}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>✨ Premium Fashion Shop</h1>
+<p>Modern Style in Rwanda 🇷🇼</p>
+</header>
+
+<nav>
+<a href="#">Home</a>
+<a href="#cart">Cart</a>
+</nav>
+
+<div class="container">
+
+<div class="search">
+<input type="text" placeholder="🔍 Search products..." onkeyup="searchProducts(this.value)">
+</div>
+
+<div class="categories">
+<button onclick="filterCategory('all')">All</button>
+<button onclick="filterCategory('shoes')">Shoes</button>
+<button onclick="filterCategory('clothes')">Clothes</button>
+</div>
+
+<div class="products" id="products"></div>
+</div>
+
+<div id="cart">
+<h2>🛒 Cart</h2>
+<ul id="cart-items"></ul>
+<p>Total: RWF <span id="total">0</span></p>
+</div>
+
+<div id="receipt" style="display:none;">
+<h2>🧾 Receipt</h2>
+<p id="receipt-text"></p>
+</div>
+
+<footer>
+<p>&copy; 2026 Premium Shop</p>
+</footer>
+
+<script>
+let products=[
+{name:"Running Shoes",price:50000,category:"shoes"},
+{name:"Sneakers",price:70000,category:"shoes"},
+{name:"T-Shirt",price:20000,category:"clothes"},
+{name:"Jacket",price:80000,category:"clothes"}
+];
+
+let cart=[];
+let total=0;
+let wishlist=[];
+
+function displayProducts(list){
+let container=document.getElementById("products");
+container.innerHTML="";
+
+list.forEach(p=>{
+let div=document.createElement("div");
+div.className="product";
+div.innerHTML=`
+<span class="wishlist" onclick="toggleWishlist('${p.name}')">❤️</span>
+<img src="https://via.placeholder.com/200">
+<h3>${p.name}</h3>
+<p>RWF ${p.price}</p>
+<button onclick="addToCart('${p.name}',${p.price})">Add to Cart</button>
+`;
+container.appendChild(div);
+});
+}
+
+function addToCart(name,price){
+cart.push({name,price});
+total+=price;
+displayCart();
+}
+
+function displayCart(){
+let list=document.getElementById("cart-items");
+list.innerHTML="";
+cart.forEach((item,i)=>{
+let li=document.createElement("li");
+li.innerHTML=`${item.name} - RWF ${item.price} 
+<button onclick="changeQty(${i},-1)">-</button>
+<button onclick="changeQty(${i},1)">+</button>`;
+list.appendChild(li);
+});
+document.getElementById("total").innerText=total;
+}
+
+function changeQty(index,change){
+if(change==-1){
+total-=cart[index].price;
+cart.splice(index,1);
+}else{
+total+=cart[index].price;
+}
+displayCart();
+}
+
+function toggleWishlist(name){
+if(wishlist.includes(name)){
+wishlist=wishlist.filter(i=>i!==name);
+}else{
+wishlist.push(name);
+}
+alert("Wishlist: "+wishlist.join(", "));
+}
+
+function searchProducts(text){
+let filtered=products.filter(p=>p.name.toLowerCase().includes(text.toLowerCase()));
+displayProducts(filtered);
+}
+
+function filterCategory(cat){
+if(cat==='all'){displayProducts(products);return;}
+let filtered=products.filter(p=>p.category===cat);
+displayProducts(filtered);
+}
+
+function payNow(){
+let receipt="Payment Successful!\n\n";
+cart.forEach(item=>{
+receipt+=item.name+" - RWF "+item.price+"\n";
+});
+receipt+="\nTotal: RWF "+total;
+
+document.getElementById("receipt").style.display="block";
+document.getElementById("receipt-text").innerText=receipt;
+
+cart=[]; total=0; displayCart();
+}
+
+displayProducts(products);
+</script>
+
+</body>
+</html>
